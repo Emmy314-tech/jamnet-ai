@@ -6,7 +6,7 @@ import random
 app = Flask(__name__)
 
 # =====================
-# 🧠 MEMORY / BRAIN
+# 🧠 LOAD MEMORY
 # =====================
 if os.path.exists("jamnet_db.json"):
     with open("jamnet_db.json", "r") as f:
@@ -21,13 +21,15 @@ def save_brain():
         json.dump(brain, f)
 
 # =====================
-# 🎨 STABLE CHAT UI
+# 🎨 MOBILE PERFECT UI
 # =====================
 HTML = """
 <!DOCTYPE html>
 <html>
 <head>
 <title>JamNet AI</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
 body {
@@ -39,7 +41,7 @@ body {
 
 /* container */
 .wrapper {
-    max-width: 600px;
+    max-width: 500px;
     margin: auto;
     height: 100vh;
     display: flex;
@@ -48,25 +50,26 @@ body {
 
 /* header */
 header {
-    padding: 15px;
+    padding: 12px;
     background: #111827;
     text-align: center;
-    font-weight: bold;
+    font-size: 16px;
 }
 
-/* chat box */
+/* chat */
 #chat {
     flex: 1;
     overflow-y: auto;
-    padding: 15px;
+    padding: 10px;
 }
 
 /* messages */
 .msg {
-    padding: 10px;
-    margin: 8px 0;
+    padding: 8px 10px;
+    margin: 6px 0;
     border-radius: 10px;
     max-width: 80%;
+    font-size: 14px;
     word-wrap: break-word;
 }
 
@@ -82,21 +85,21 @@ header {
 /* input area */
 .input-box {
     display: flex;
-    padding: 10px;
+    padding: 8px;
     background: #111827;
 }
 
 input {
     flex: 1;
-    padding: 10px;
+    padding: 8px;
     border: none;
     border-radius: 8px;
-    outline: none;
+    font-size: 14px;
 }
 
 button {
-    margin-left: 10px;
-    padding: 10px 15px;
+    margin-left: 8px;
+    padding: 8px 12px;
     border: none;
     background: #3b82f6;
     color: white;
@@ -115,7 +118,7 @@ button {
 <div id="chat"></div>
 
 <div class="input-box">
-<input id="msg" placeholder="Type message...">
+<input id="msg" placeholder="Type message..." onkeypress="if(event.key==='Enter') send()">
 <button onclick="send()">Send</button>
 </div>
 
@@ -138,7 +141,7 @@ async function send(){
 
     let data = await res.json();
 
-    chat.innerHTML += "<div class='msg ai'>JamNet: " + data.reply + "</div>";
+    chat.innerHTML += "<div class='msg ai'>" + data.reply + "</div>";
 
     document.getElementById("msg").value = "";
 
@@ -165,7 +168,7 @@ def chat():
     user = request.json.get("message", "").lower()
     words = user.split()
 
-    # 🧠 memory
+    # memory
     if "my name is" in user:
         name = user.split("my name is")[-1].strip()
         memory["name"] = name
@@ -174,7 +177,7 @@ def chat():
     if "what is my name" in user:
         return jsonify({"reply": memory.get("name", "I don't know yet 😅")})
 
-    # 🧠 learning (light + stable)
+    # learning
     if len(words) >= 2:
         key = " ".join(words[:2])
 
@@ -186,7 +189,7 @@ def chat():
 
     save_brain()
 
-    # 🤖 response
+    # response
     if brain:
         key = random.choice(list(brain.keys()))
         reply = random.choice(brain[key])
